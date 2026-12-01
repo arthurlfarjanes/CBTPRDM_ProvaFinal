@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CBTPRDM_ProvaFinal.MainPage"
+             Title="Acervo de Livros"
+             BackgroundColor="#F1F5F9">
+
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <!-- Cabeçalho: Ações Principais + Localização -->
+        <Border Grid.Row="0"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                Padding="16,16,16,14">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="0,0,24,24" />
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Brush="#1E3A8A" Opacity="0.15" Radius="12" Offset="0,4" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="14">
+
+                <FlexLayout Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Stretch">
+                    <Button FlexLayout.Basis="150" FlexLayout.Grow="1" Margin="0,0,6,6"
+                            Text="+  Novo Livro"
+                            Clicked="OnNovoLivroClicked"
+                            BackgroundColor="#1E3A8A"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            CornerRadius="14"
+                            HeightRequest="50" />
+
+                    <Button FlexLayout.Basis="150" FlexLayout.Grow="1" Margin="6,0,0,6"
+                            Text="Local Atual (GPS)"
+                            Clicked="OnObterLocalizacaoClicked"
+                            BackgroundColor="#0284C7"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            CornerRadius="14"
+                            HeightRequest="50" />
+                </FlexLayout>
+
+                <!-- Card de Localização (aparece após clicar no botão de GPS) -->
+                <Border x:Name="cardLocalizacao"
+                        IsVisible="False"
+                        BackgroundColor="#E0F2FE"
+                        Stroke="#38BDF8"
+                        StrokeThickness="1"
+                        Padding="14">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Localização Atual do Aparelho"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               TextColor="#0369A1" />
+                        <Label x:Name="lblCoordenadas"
+                               FontSize="13"
+                               TextColor="#0F172A" />
+                        <Button x:Name="btnAbrirMapa"
+                                Text="Abrir no Mapa"
+                                Clicked="OnAbrirMapaClicked"
+                                BackgroundColor="#0369A1"
+                                TextColor="White"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                HeightRequest="38"
+                                CornerRadius="10"
+                                Margin="0,8,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Livros Cadastrados"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="#1E293B"
+                       Margin="2,2,0,0" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Lista de Livros -->
+        <CollectionView Grid.Row="1"
+                        x:Name="cvLivros"
+                        Margin="16,12,16,0">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Fill" Padding="20,30" Spacing="6">
+                    <Border WidthRequest="84" HeightRequest="84" BackgroundColor="#DBEAFE"
+                            StrokeThickness="0" HorizontalOptions="Center" Margin="0,0,0,8">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="42" />
+                        </Border.StrokeShape>
+                        <Path Stroke="#1E3A8A" StrokeThickness="2.5" Aspect="Uniform"
+                              StrokeLineJoin="Round" StrokeLineCap="Round"
+                              WidthRequest="40" HeightRequest="40"
+                              HorizontalOptions="Center" VerticalOptions="Center"
+                              Data="M2,4 L11,4 Q12,4 12,5 L12,20 Q12,19 11,19 L2,19 Z M22,4 L13,4 Q12,4 12,5 L12,20 Q12,19 13,19 L22,19 Z" />
+                    </Border>
+                    <Label Text="Nenhum livro cadastrado ainda."
+                           LineBreakMode="WordWrap"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#64748B"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Toque em '+ Novo Livro' para começar."
+                           FontSize="13"
+                           TextColor="#94A3B8"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            Padding="0"
+                            Margin="0,0,0,12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <Border.Shadow>
+                            <Shadow Brush="#0F172A" Opacity="0.08" Radius="8" Offset="0,3" />
+                        </Border.Shadow>
+
+                        <Grid ColumnDefinitions="6, *">
+                            <BoxView Grid.Column="0" Color="#1E3A8A" />
+
+                            <VerticalStackLayout Grid.Column="1" Padding="14,14,14,12" Spacing="4">
+                                <Label Text="{Binding NomeLivro}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="#0F172A" />
+
+                                <Label Text="{Binding NomeAutor, StringFormat='Autor: {0}'}"
+                                       FontSize="14"
+                                       TextColor="#334155" />
+
+                                <Label Text="{Binding EmailAutor, StringFormat='E-mail: {0}'}"
+                                       FontSize="13"
+                                       TextColor="#64748B" />
+
+                                <Label Text="{Binding Isbn, StringFormat='ISBN: {0}'}"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="#1E3A8A" />
+
+                                <FlexLayout Wrap="Wrap" JustifyContent="End" Margin="0,10,0,0">
+                                    <Button Text="Editar"
+                                            Clicked="OnEditarClicked"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#F59E0B"
+                                            TextColor="White"
+                                            FontAttributes="Bold"
+                                            FontSize="13"
+                                            HeightRequest="38"
+                                            Padding="20,0"
+                                            Margin="8,4,0,0"
+                                            CornerRadius="10" />
+
+                                    <Button Text="Excluir"
+                                            Clicked="OnExcluirClicked"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#DC2626"
+                                            TextColor="White"
+                                            FontAttributes="Bold"
+                                            FontSize="13"
+                                            HeightRequest="38"
+                                            Padding="20,0"
+                                            Margin="8,4,0,0"
+                                            CornerRadius="10" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Rodapé com os Nomes da Dupla -->
+        <Border Grid.Row="2"
+                BackgroundColor="#1E3A8A"
+                StrokeThickness="0"
+                Padding="12,12">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="20,20,0,0" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Desenvolvido por:"
+                       FontSize="11"
+                       TextColor="#BFDBFE"
+                       HorizontalTextAlignment="Center" />
+                <FlexLayout Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                    <Label Text="Adriano Junior de Souza Almeida" Margin="8,0"
+                           FontSize="12" FontAttributes="Bold" TextColor="White" />
+                    <Label Text="Arthur Lanzilotti Farjanes" Margin="8,0"
+                           FontSize="12" FontAttributes="Bold" TextColor="White" />
+                </FlexLayout>
+            </VerticalStackLayout>
+        </Border>
+
+    </Grid>
+</ContentPage>
